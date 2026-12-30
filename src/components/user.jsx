@@ -4,7 +4,7 @@ import Context from "./lib/context"
 import { message } from "antd"
 import axios from "axios"
 import useSWR from 'swr'
-import { fetcher } from "./lib/http_request"
+import { fetcher, http } from "./lib/http_request"
 
 const User = () => {
 
@@ -23,6 +23,21 @@ const User = () => {
             }
 
             const {data} = await axios.post('http://localhost:8080/auth/logout')
+            message.success(data.message)
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
+
+    const uploadPic = async (e) => {
+        try{
+            const file = e.target.files[0]
+            
+            const formdata = new FormData()
+            formdata.append('pic', file)
+
+            const {data} = await http.put(`/auth/upload-picture/${user.id}`, formdata)
             message.success(data.message)
         }
         catch(err){
@@ -79,8 +94,18 @@ const User = () => {
                         </div>
 
                         <div className="flex flex-col space-y-1 justify-center items-center pt-6 text-gray-200">
-                            <button className="border border-gray-200 p-3 rounded-full">
-                                <i className="ri-user-line text-white text-6xl"></i>
+
+                            <button className="w-[100px] h-[100px] border border-gray-200 rounded-full overflow-hidden relative">
+                                <input type="file" accept="image/*" className="w-full h-full rounded-full absolute top-0 left-0 z-1 opacity-0" onChange={uploadPic} />
+
+                                {
+                                    !user.picture ?  <i className="ri-user-line text-white text-6xl absolute" style={{
+                                    top: '50%',
+                                    left: '50%',
+                                    transform: 'translate(-50%, -50%)'
+                                }}></i> : <img src={user.picture} alt={user.fullname} />
+                                }
+                                
                             </button>
                             <h2>User</h2>
                             <p>user@gmail.com</p>
