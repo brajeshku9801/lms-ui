@@ -1,5 +1,5 @@
 import { useState, useContext } from "react"
-import { Link, Outlet, useLocation, Navigate} from "react-router-dom"
+import { Link, Outlet, useLocation, Navigate, useNavigate, replace} from "react-router-dom"
 import Context from "./lib/context"
 import axios from "axios"
 import { message } from "antd"
@@ -11,6 +11,7 @@ const Admin = () => {
 
     const [open, setOpen] = useState(false)
     const location = useLocation()
+    const navigate = useNavigate()
     const {user, userErr, loading} = useContext(Context)
     
     useSWR('/auth/refresh-token', fetcher, {refreshInterval: 13*60*1000})
@@ -25,6 +26,10 @@ const Admin = () => {
 
             const {data} = await axios.post('http://localhost:8080/auth/logout')
             message.success(data.message)
+
+            setTimeout(()=> {
+                navigate('/login', replace)
+            }, 2000)
         }
         catch(err){
             message.error(err.response ? err.response.data.message : err.message)
@@ -40,7 +45,7 @@ const Admin = () => {
 
             const {data} = await http.put(`/auth/upload-picture/${user.id}`, formdata)
             
-            console.log(data)
+            message.success(data.message)
         }
         catch(err){
             message.error(err.response ? err.response.data.message : err.message)
